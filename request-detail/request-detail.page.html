@@ -191,7 +191,7 @@
 										</app-form-control>
 
 										<app-form-control (change)="savePO()"
-											[field]="{branchConfig: {showingType: 'Warehouse', showingMode:'showAll'}, id: 'IDWarehouse', label: 'Warehouse', type: 'ng-select-branch', dataSource: branchList, bindLabel: 'Name', bindValue: 'Id', placeholder: 'Search', form: purchaseOrderFormGroup}">
+											[field]="{id: 'IDWarehouse', label: 'Warehouse', type: 'ng-select-warehouse', placeholder: 'Search', form: purchaseOrderFormGroup}">
 										</app-form-control>
 										<app-form-control
 											[field]="{ id: 'PaymentStatus', type: 'ng-select', label: 'Payment status', dataSource: paymentStatusList, bindValue: 'Code', bindLabel: 'Name', form: purchaseOrderFormGroup }">
