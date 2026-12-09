@@ -1,11 +1,17 @@
 import { Component } from '@angular/core';
+import { APPROVAL_RequestService } from 'src/app/pages/APPROVAL/.services/approval-request.service';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { APPROVAL_RequestProvider, APPROVAL_TemplateProvider, BRA_BranchProvider, HRM_LeaveTypeProvider, SYS_SchemaDetailProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
+import {
+	APPROVAL_TemplateProvider,
+	BRA_BranchProvider,
+	HRM_LeaveTypeProvider,
+	SYS_SchemaDetailProvider,
+	SYS_SchemaProvider,
+} from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
 import { RequestModalPage } from '../request-modal/request-modal.page';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import { environment } from 'src/environments/environment';
 import { FormBuilder } from '@angular/forms';
@@ -38,7 +44,7 @@ export class RequestPage extends PageBase {
 	listSupperApprover = [];
 	imgPath = '';
 	constructor(
-		public pageProvider: APPROVAL_RequestProvider,
+		public pageProvider: APPROVAL_RequestService,
 		public branchProvider: BRA_BranchProvider,
 		public leaveTypeProvider: HRM_LeaveTypeProvider,
 		public modalController: ModalController,
@@ -117,9 +123,8 @@ export class RequestPage extends PageBase {
 		const { data } = await modal.onWillDismiss();
 
 		if (data) {
-			this.pageProvider.commonService
-				.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/PostRequest'), data)
-				.toPromise()
+			this.pageProvider
+				.postRequest(data)
 				.then((resp: any) => {
 					this.submitAttempt = false;
 					super.loadData(null);
@@ -179,14 +184,9 @@ export class RequestPage extends PageBase {
 			subType: this.subType,
 			config: JSON.stringify(this.config),
 		};
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('APPROVAL/Request/FilterRequest');
-			},
-		};
+		
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect(apiPath.method, apiPath.url(), obj).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.filterRequest(obj))
 
 			.then((data: any) => {
 				this.items = data;
@@ -258,9 +258,8 @@ export class RequestPage extends PageBase {
 					let postDTO = { Ids: [] };
 					postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-					this.pageProvider.commonService
-						.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/CancelRequest/'), postDTO)
-						.toPromise()
+					this.pageProvider
+						.cancelRequest(postDTO)
 						.then((savedItem: any) => {
 							this.env.publishEvent({
 								Code: this.pageConfig.pageName,
@@ -297,9 +296,8 @@ export class RequestPage extends PageBase {
 					let postDTO = { Ids: [] };
 					postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-					this.pageProvider.commonService
-						.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/SubmitRequest/'), postDTO)
-						.toPromise()
+					this.pageProvider
+						.submitRequest(postDTO)
 						.then((savedItem: any) => {
 							this.env.publishEvent({
 								Code: this.pageConfig.pageName,
@@ -449,7 +447,7 @@ export class RequestPage extends PageBase {
 				});
 			}
 		}
-		await this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/Approve'), approvals).toPromise();
+		await this.pageProvider.approve(approvals);
 
 		this.submitAttempt = false;
 		super.loadData(null);
@@ -480,9 +478,8 @@ export class RequestPage extends PageBase {
 			approvals.forEach((a) => {
 				if (data.Remark) a.Remark = data.Remark;
 			});
-			this.pageProvider.commonService
-				.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/DisapproveRequest/'), approvals)
-				.toPromise()
+			this.pageProvider
+				.disapproveRequest(approvals)
 				.then((result: any) => {
 					this.env.publishEvent({ Code: this.pageConfig.pageName });
 					this.submitAttempt = false;

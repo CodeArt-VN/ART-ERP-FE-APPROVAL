@@ -5,7 +5,6 @@ import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
 	APPROVAL_CommentProvider,
-	APPROVAL_RequestProvider,
 	APPROVAL_TemplateProvider,
 	BRA_BranchProvider,
 	CRM_ContactProvider,
@@ -17,11 +16,11 @@ import {
 import { FormBuilder, Validators, FormControl, FormGroup, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { APPROVAL_RequestService } from '../.services/approval-request.service';
 import { ApproveModalPage } from '../approve-modal/approve-modal.page';
 import { environment } from 'src/environments/environment';
-import { PURCHASE_QuotationService } from '../../PURCHASE/purchase-quotation.service';
-import { PURCHASE_OrderService } from '../../PURCHASE/purchase-order-service';
+import { PURCHASE_QuotationService } from '../../PURCHASE/.services/purchase-quotation.service';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { SaleOrderPickerModalPage } from '../../PURCHASE/sale-order-picker-modal/sale-order-picker-modal.page';
 
 @Component({
@@ -99,7 +98,7 @@ export class RequestDetailPage extends PageBase {
 	};
 
 	constructor(
-		public pageProvider: APPROVAL_RequestProvider,
+		public pageProvider: APPROVAL_RequestService,
 		public staffScheduleProvider: HRM_StaffScheduleProvider,
 		public branchProvider: BRA_BranchProvider,
 		public commentProvider: APPROVAL_CommentProvider,
@@ -531,9 +530,8 @@ export class RequestDetailPage extends PageBase {
 			});
 			await loading.present().then(() => {
 				let postData = { Id: this.item.Id, SOIds: data.map((i) => i.Id) };
-				this.commonService
-					.connect('POST', ApiSetting.apiDomain('PURCHASE/Order/ImportDetailFromSaleOrders/'), postData)
-					.toPromise()
+				this.purchaseOrderProvider
+					.importDetailFromSaleOrders(postData)
 					.then((data) => {
 						if (loading) loading.dismiss();
 						this.refresh();
@@ -1076,9 +1074,8 @@ export class RequestDetailPage extends PageBase {
 				ForwardTo: data.ForwardTo ?? approval.ForwardTo,
 				Status: data.Status ?? approval.Status,
 			});
-			this.pageProvider.commonService
-				.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/DisapproveRequest/'), [approval])
-				.toPromise()
+			this.pageProvider
+				.disapproveRequest([approval])
 				.then((result: any) => {
 					this.env.publishEvent({ Code: this.pageConfig.pageName });
 					this.submitAttempt = false;
@@ -1118,9 +1115,8 @@ export class RequestDetailPage extends PageBase {
 		};
 		if (status == 'Approved') {
 			this.submitAttempt = true;
-			this.pageProvider.commonService
-				.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/Approve'), [approval])
-				.toPromise()
+			this.pageProvider
+				.approve([approval])
 				.then((resp: any) => {
 					this.submitAttempt = false;
 					super.loadData(null);
@@ -1152,9 +1148,8 @@ export class RequestDetailPage extends PageBase {
 					Status: data.Status ?? approval.Status,
 				});
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('POST', ApiSetting.apiDomain('APPROVAL/Request/Approve'), [approval])
-					.toPromise()
+				this.pageProvider
+					.approve([approval])
 					.then((resp: any) => {
 						this.submitAttempt = false;
 						super.loadData(null);

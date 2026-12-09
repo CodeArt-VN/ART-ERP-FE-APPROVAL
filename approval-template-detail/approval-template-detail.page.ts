@@ -3,10 +3,16 @@ import { NavController, LoadingController, AlertController, PopoverController } 
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { APPROVAL_ApprovalRuleProvider, APPROVAL_TemplateProvider, BRA_BranchProvider, HRM_LeaveTypeProvider, HRM_StaffProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
+import {
+	APPROVAL_TemplateProvider,
+	BRA_BranchProvider,
+	HRM_LeaveTypeProvider,
+	HRM_StaffProvider,
+	SYS_SchemaProvider,
+} from 'src/app/services/static/services.service';
+import { APPROVAL_ApprovalRuleService } from '../.services/approval-rule.service';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 
 @Component({
@@ -30,7 +36,7 @@ export class ApprovalTemplateDetailPage extends PageBase {
 	constructor(
 		public pageProvider: APPROVAL_TemplateProvider,
 		public leaveTypeProvider: HRM_LeaveTypeProvider,
-		public approvalRuleService: APPROVAL_ApprovalRuleProvider,
+		public approvalRuleService: APPROVAL_ApprovalRuleService,
 		public schemaService: SYS_SchemaProvider,
 		public branchProvider: BRA_BranchProvider,
 		public staffService: HRM_StaffProvider,
@@ -81,7 +87,6 @@ export class ApprovalTemplateDetailPage extends PageBase {
 			_SupperApproverListDataSource: this.buildSelectDataSource((term) => {
 				return this.staffService.search({ Take: 20, Skip: 0, Keyword: term });
 			}),
-
 
 			_FixedApproverList: [''],
 			_FixedApproverListDataSource:  this.buildSelectDataSource((term) => {
@@ -297,15 +302,7 @@ export class ApprovalTemplateDetailPage extends PageBase {
 	}
 	removeApprovalRule(index) {
 		this.env.showPrompt('Are you sure you want to delete?', null, 'Delete approval rule').then((_) => {
-			let apiPath = {
-				delItem: {
-					method: 'DELETE',
-					url: function (id) {
-						return ApiSetting.apiDomain('APPROVAL/ApprovalRule/') + id;
-					},
-				},
-			};
-			this.approvalRuleService.commonService.delete(this.approvalRuleList[index], apiPath).then((value) => {
+			this.approvalRuleService.deleteRule(this.approvalRuleList[index]).then((value) => {
 				this.approvalRuleList.splice(index, 1);
 			});
 		});
