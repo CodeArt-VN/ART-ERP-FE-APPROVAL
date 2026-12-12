@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, NavParams } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, NavParams } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +13,7 @@ import { Subject, concat, distinctUntilChanged, of } from 'rxjs';
 	selector: 'app-request-modal',
 	templateUrl: './request-modal.page.html',
 	styleUrls: ['./request-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class RequestModalPage extends PageBase {
@@ -98,7 +99,6 @@ export class RequestModalPage extends PageBase {
 			UDF20: new FormControl({ value: '', disabled: true }),
 			UDF21: new FormControl({ value: '', disabled: true }),
 			UDF22: new FormControl({ value: '', disabled: true }),
-
 		});
 	}
 
@@ -128,16 +128,18 @@ export class RequestModalPage extends PageBase {
 				if (this.template.Type == 'TimeOff') {
 					this.formGroup.get('SubType').setValidators([Validators.required]);
 					let today = lib.dateFormat(new Date(), 'yyyy-MM-dd');
-					Promise.all([this.staffProvider.getAnItem(this.env.user.StaffID), this.staffScheduleProvider.read({ IDStaff: this.env.user.StaffID, Type: 'TimeOff', WorkingDateFrom: today, WorkingDateTo: '2999-12-30' })])
+					Promise.all([
+						this.staffProvider.getAnItem(this.env.user.StaffID),
+						this.staffScheduleProvider.read({ IDStaff: this.env.user.StaffID, Type: 'TimeOff', WorkingDateFrom: today, WorkingDateTo: '2999-12-30' }),
+					])
 						.then((values: any) => {
 							this.item.Staff = values[0];
 							this.item.TimeOffList = values[1]['data'];
 						})
 						.catch((err) => {
 							console.log(err);
-						})
-				}
-				else {
+						});
+				} else {
 					this.formGroup.get('SubType').setValidators([]);
 				}
 				let keys = Object.keys(this.template).filter((d) => d.includes('IsUseUDF'));
@@ -216,6 +218,4 @@ export class RequestModalPage extends PageBase {
 			}
 		}
 	}
-
-
 }

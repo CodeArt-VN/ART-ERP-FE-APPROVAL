@@ -1,14 +1,14 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button tollbarSelected *ngIf="pageConfig.canForward" title="{{'Forward' | translate}}"
-			(click)="submitApproval('Forward')">
+		@if (pageConfig.canForward) {
+		<ion-button tollbarSelected title="{{'Forward' | translate}}" (click)="submitApproval('Forward')">
 			<ion-icon name="arrow-forward-circle" color="warning" slot="icon-only"></ion-icon>
 		</ion-button>
-		<ion-button tollbarSelected *ngIf="pageConfig.canDeny" title="{{'Deny' | translate}}"
-			(click)="submitApproval('Denied')">
+		} @if (pageConfig.canDeny) {
+		<ion-button tollbarSelected title="{{'Deny' | translate}}" (click)="submitApproval('Denied')">
 			<ion-icon name="remove-circle" color="danger" slot="icon-only"></ion-icon>
 		</ion-button>
-		
+		}
 	</app-toolbar>
 	<ion-toolbar style="--padding-start: 4px">
 		<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -18,8 +18,8 @@
 
 			<!-- Đến lượt duyệt -->
 			<!-- <ion-segment-button value="NeedApprove">
-				<ion-label>{{'Ready for approval' | translate }}</ion-label>
-			</ion-segment-button> -->
+      <ion-label>{{'Ready for approval' | translate }}</ion-label>
+    </ion-segment-button> -->
 			<ion-segment-button value="Pending">
 				<ion-label>{{'Pending' | translate }}</ion-label>
 			</ion-segment-button>
@@ -31,8 +31,8 @@
 
 			<!-- Chờ duyệt -->
 			<!-- <ion-segment-button value="WaitForApprove">
-				<ion-label>{{'Pending approval' | translate}}</ion-label>
-			</ion-segment-button> -->
+    <ion-label>{{'Pending approval' | translate}}</ion-label>
+  </ion-segment-button> -->
 
 			<!-- Đã chấp thuận -->
 			<ion-segment-button value="Approved">
@@ -56,7 +56,8 @@
 	</ion-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="left" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<ion-list>
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'Request groups' | translate}}</ion-label>
@@ -71,30 +72,21 @@
 			>
 				<ion-label> {{'All' | translate}} </ion-label>
 			</ion-item>
-			<ng-container *ngFor="let i of approvalTemplateList">
-				<ion-item
-					*ngIf="i.RequestCount>0"
-					[color]="i.Id == query.IDApprovalTemplate? 'primary': '' "
-					button
-					detail="false"
-					lines="full"
-					class="clickable"
-					(click)="changeTemplateFilter(i.Id)"
-				>
-					<ion-label>{{i.Name}}</ion-label>
-					<ion-note slot="end"> {{i.RequestCount || 0}}</ion-note>
-				</ion-item>
-			</ng-container>
-
+			@for (i of approvalTemplateList; track i) { @if (i.RequestCount>0) {
+			<ion-item [color]="i.Id == query.IDApprovalTemplate? 'primary': '' " button detail="false" lines="full" class="clickable" (click)="changeTemplateFilter(i.Id)">
+				<ion-label>{{i.Name}}</ion-label>
+				<ion-note slot="end"> {{i.RequestCount || 0}}</ion-note>
+			</ion-item>
+			} }
 			<ion-item lines="full" [color]="query.Follow? 'primary': '' " button detail="false" class="clickable" (click)="filterBySubTab('Follow')">
 				<ion-label> {{'Follow' | translate}} </ion-label>
 			</ion-item>
-
 			<ion-item lines="full" [color]="query.MyRequest? 'primary': '' " button detail="false" class="clickable" (click)="filterBySubTab('MyRequest')">
 				<ion-label> {{'My request' | translate}} </ion-label>
 			</ion-item>
 		</ion-list>
 	</ion-fab>
+	}
 
 	<section class="table">
 		<header class="bold">
@@ -108,7 +100,8 @@
 			<div class="col-status cell">{{'Status' | translate}}</div>
 		</header>
 		<form (submit)="refresh()" action="#">
-			<header class="filter" *ngIf="pageConfig.isShowSearch">
+			@if (pageConfig.isShowSearch) {
+			<header class="filter">
 				<div class="col-checkbox cell"></div>
 				<div class="col-id cell">
 					<input
@@ -119,7 +112,9 @@
 						type="text"
 						placeholder="{{'Id' | translate}}"
 					/>
-					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" *ngIf="query.Id" name="close-circle-outline"></ion-icon>
+					@if (query.Id) {
+					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-name cell">
 					<input
@@ -130,7 +125,9 @@
 						type="text"
 						placeholder="{{'Name' | translate}}"
 					/>
-					<ion-icon class="min-btn" (click)="query.Name=''; refresh()" *ngIf="query.Name" name="close-circle-outline"></ion-icon>
+					@if (query.Name) {
+					<ion-icon class="min-btn" (click)="query.Name=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-staff cell"></div>
 				<div class="col-date cell">
@@ -143,78 +140,78 @@
 						[ngClass]="{active: query.Start}"
 						type="date"
 					/>
-					<ion-icon class="min-btn" (click)="query.Start=''; refresh()" *ngIf="query.Start" name="close-circle-outline"></ion-icon>
+					@if (query.Start) {
+					<ion-icon class="min-btn" (click)="query.Start=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-staff cell"></div>
 				<div class="col-staff cell"></div>
 				<div class="col-status cell">
 					<select (change)="refresh()" class="c-input c-dropdown" [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Status" [ngClass]="{active: query.Status}">
 						<option value="">{{'All' | translate}}</option>
-						<option *ngFor="let t of statusList" [value]="t.Code">{{t.Name}}</option>
+						@for (t of statusList; track t) {
+						<option [value]="t.Code">{{t.Name}}</option>
+						}
 					</select>
 				</div>
 				<button mat-raised-button type="submit" style="display: none">Search</button>
 			</header>
+			}
 		</form>
 	</section>
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"> </app-page-message>
-	<div *ngIf="items.length && pageConfig.showSpinner==false">
+	@if (items.length && pageConfig.showSpinner==false) {
+	<div>
 		<section class="table">
-			<div *ngFor="let i of items; let j = index;" class="row" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}">
+			@for (i of items; track i; let j = $index) {
+			<div class="row" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}">
 				<div class="col-checkbox cell">
 					<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 				</div>
-
 				<div (click)="nav('request/'+i.Id,'forward')" class="col-id cell">{{i.Id}}</div>
 				<div (click)="nav('request/'+i.Id,'forward')" class="col-name cell">{{i.Name}}</div>
 				<div class="col-staff cell">
 					<ion-avatar class="avatar" slot="start" style="margin-right: 8px">
-						<ion-img #img [src]="imgPath + i._Staff?.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<ion-img #img [src]="imgPath + $safeNavigationMigration(i._Staff?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
 					</ion-avatar>
 					{{i._Staff?.FullName}}
 				</div>
-				<div class="col-date cell">
-					{{i.StartText}}
-				</div>
+				<div class="col-date cell">{{i.StartText}}</div>
 				<div class="col-staff col-approver cell">
+					@for (approver of i._Approvers; track approver; let j = $index) {
 					<ion-avatar
 						class="avatar"
 						style="position: relative"
 						[ngStyle]="{'border': '2px solid', 'border-color': approver.Status === 'Approved' ? 'var(--ion-color-success)' : (approver.Status === 'Denied' ? 'var(--ion-color-danger)' : 'var(--ion-color-warning)')}"
 						slot="start"
-						*ngFor="let approver of i._Approvers; let j = index"
 						[title]="approver.FullName"
 					>
 						<ion-img #img [src]="imgPath + approver.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
 					</ion-avatar>
+					}
 				</div>
 				<div class="col-staff follower cell" style="position: relative">
-					<ion-avatar
-						class="avatar"
-						style="position: absolute"
-						slot="start"
-						*ngFor="let follower of i._Followers; let j = index"
-						[title]="follower.FullName"
-					>
-						<ion-img #img [src]="imgPath + follower?.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+					@for (follower of i._Followers; track follower; let j = $index) {
+					<ion-avatar class="avatar" style="position: absolute" slot="start" [title]="follower.FullName">
+						<ion-img #img [src]="imgPath + $safeNavigationMigration(follower?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
 					</ion-avatar>
+					}
 				</div>
 				<div (click)="nav('request/'+i.Id,'forward')" class="col-status cell">
 					<span class="bar-holder">
-						<ion-text class="bar-title" *ngIf="i._Status" [color]="i._Status.Color">{{i._Status.Name}}</ion-text>
-						<span
-							class="bar"
-							[ngClass]="{active: s.Code==i.Status}"
-							[ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}"
-							*ngFor="let s of statusList"
-							[title]="s.Name"
-						></span>
+						@if (i._Status) {
+						<ion-text class="bar-title" [color]="i._Status.Color">{{i._Status.Name}}</ion-text>
+						} @for (s of statusList; track s) {
+						<span class="bar" [ngClass]="{active: s.Code==i.Status}" [ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}" [title]="s.Name"></span>
+						}
 					</span>
 				</div>
 				<hr />
 			</div>
+			}
 		</section>
 	</div>
+	}
 	<ion-infinite-scroll color="primary" threshold="20%" (ionInfinite)="loadData($event)" [disabled]="!pageConfig.infiniteScroll || pageConfig.isEndOfData">
 		<ion-infinite-scroll-content loadingSpinner="dots"></ion-infinite-scroll-content>
 	</ion-infinite-scroll>

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input, Type } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, Type, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -27,6 +27,7 @@ import { SaleOrderPickerModalPage } from '../../PURCHASE/sale-order-picker-modal
 	selector: 'app-request-detail',
 	templateUrl: './request-detail.page.html',
 	styleUrls: ['./request-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class RequestDetailPage extends PageBase {
@@ -381,7 +382,7 @@ export class RequestDetailPage extends PageBase {
 
 	updateMappingList(data) {
 		this.mappingList = [];
-		
+
 		if (this.approvalTemplate) {
 			var udfList = Object.keys(this.approvalTemplate).filter((d) => d.includes('IsUseUDF'));
 			udfList.forEach((d) => {
@@ -400,7 +401,7 @@ export class RequestDetailPage extends PageBase {
 			});
 		}
 	}
-	
+
 	buildFormPO() {
 		this.purchaseOrderFormGroup = this.formBuilder.group({
 			IDBranch: [this.item.IDBranch],
