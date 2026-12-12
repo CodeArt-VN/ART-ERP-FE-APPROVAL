@@ -1,15 +1,9 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	APPROVAL_TemplateProvider,
-	BRA_BranchProvider,
-	HRM_LeaveTypeProvider,
-	HRM_StaffProvider,
-	SYS_SchemaProvider,
-} from 'src/app/services/static/services.service';
+import { APPROVAL_TemplateProvider, BRA_BranchProvider, HRM_LeaveTypeProvider, HRM_StaffProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
 import { APPROVAL_ApprovalRuleService } from '../.services/approval-rule.service';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -19,6 +13,7 @@ import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap }
 	selector: 'app-approval-template-detail',
 	templateUrl: './approval-template-detail.page.html',
 	styleUrls: ['./approval-template-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ApprovalTemplateDetailPage extends PageBase {
@@ -89,23 +84,20 @@ export class ApprovalTemplateDetailPage extends PageBase {
 			}),
 
 			_FixedApproverList: [''],
-			_FixedApproverListDataSource:  this.buildSelectDataSource((term) => {
+			_FixedApproverListDataSource: this.buildSelectDataSource((term) => {
 				return this.staffService.search({ Take: 20, Skip: 0, Keyword: term });
 			}),
-			
-		
+
 			_SelectableApproverList: [''],
-			_SelectableApproverListDataSource:  this.buildSelectDataSource((term) => {
+			_SelectableApproverListDataSource: this.buildSelectDataSource((term) => {
 				return this.staffService.search({ Take: 20, Skip: 0, Keyword: term });
 			}),
-			
-		
+
 			_FollowerList: [''],
-			_FollowerListDataSource:  this.buildSelectDataSource((term) => {
+			_FollowerListDataSource: this.buildSelectDataSource((term) => {
 				return this.staffService.search({ Take: 20, Skip: 0, Keyword: term });
 			}),
-			
-		
+
 			IsUseUDF01: new FormControl({ value: '', disabled: false }),
 			IsUseUDF02: new FormControl({ value: '', disabled: false }),
 			IsUseUDF03: new FormControl({ value: '', disabled: false }),
@@ -264,7 +256,7 @@ export class ApprovalTemplateDetailPage extends PageBase {
 	}
 	changeType(markAsDirty = true) {
 		if (this.formGroup.get('Type').value == 'TimeOff') {
-			this.leaveTypeProvider.read().then((rs:any) => {
+			this.leaveTypeProvider.read().then((rs: any) => {
 				this.requestSubTypeList = rs.data;
 			});
 		} else {
@@ -322,7 +314,7 @@ export class ApprovalTemplateDetailPage extends PageBase {
 	}
 
 	changeStaffSelection(e, control) {
-		let staffs= e?.map(m => ({Id: m.Id, FullName: m.FullName,Code: m.Code})) || [];
+		let staffs = e?.map((m) => ({ Id: m.Id, FullName: m.FullName, Code: m.Code })) || [];
 		let stringStaffs = JSON.stringify(staffs);
 		this.formGroup.get(control).setValue(stringStaffs);
 		this.formGroup.get(control).markAsDirty();

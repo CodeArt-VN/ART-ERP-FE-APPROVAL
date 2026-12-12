@@ -1,15 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { APPROVAL_RequestService } from 'src/app/pages/APPROVAL/.services/approval-request.service';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import {
-	APPROVAL_TemplateProvider,
-	BRA_BranchProvider,
-	HRM_LeaveTypeProvider,
-	SYS_SchemaDetailProvider,
-	SYS_SchemaProvider,
-} from 'src/app/services/static/services.service';
+import { APPROVAL_TemplateProvider, BRA_BranchProvider, HRM_LeaveTypeProvider, SYS_SchemaDetailProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
 import { RequestModalPage } from '../request-modal/request-modal.page';
 import { lib } from 'src/app/services/static/global-functions';
@@ -22,6 +16,7 @@ import { ApproveModalPage } from '../approve-modal/approve-modal.page';
 	selector: 'app-request',
 	templateUrl: 'request.page.html',
 	styleUrls: ['request.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class RequestPage extends PageBase {
@@ -184,7 +179,7 @@ export class RequestPage extends PageBase {
 			subType: this.subType,
 			config: JSON.stringify(this.config),
 		};
-		
+
 		this.env
 			.showLoading('Please wait for a few moments', this.pageProvider.filterRequest(obj))
 
@@ -319,11 +314,11 @@ export class RequestPage extends PageBase {
 	}
 	changeSelection(i, e = null) {
 		super.changeSelection(i, e);
-		const configs = this.selectedItems.map(item => this.getActionConfig(item));
-		this.pageConfig.canApprove = configs.length > 0 && configs.every(cfg => cfg.canApprove);
-    	this.pageConfig.canDisApprove = configs.length > 0 && configs.every(cfg => cfg.canDisApprove);
-    	this.pageConfig.canDeny = configs.length > 0 && configs.every(cfg => cfg.canDeny);
-    	this.pageConfig.canForward = configs.length > 0 && configs.every(cfg => cfg.canForward);
+		const configs = this.selectedItems.map((item) => this.getActionConfig(item));
+		this.pageConfig.canApprove = configs.length > 0 && configs.every((cfg) => cfg.canApprove);
+		this.pageConfig.canDisApprove = configs.length > 0 && configs.every((cfg) => cfg.canDisApprove);
+		this.pageConfig.canDeny = configs.length > 0 && configs.every((cfg) => cfg.canDeny);
+		this.pageConfig.canForward = configs.length > 0 && configs.every((cfg) => cfg.canForward);
 		this.pageConfig.ShowSubmit = this.pageConfig.canSubmit;
 		this.pageConfig.ShowCancel = this.pageConfig.canCancel;
 		this.selectedItems?.forEach((i) => {
@@ -395,7 +390,7 @@ export class RequestPage extends PageBase {
 		if (canDenyStatus.includes(item.Status) && (isSupperApprover || currentApprover)) {
 			config.canDeny = true;
 		}
-		
+
 		if (currentApprover) {
 			switch (currentApprover.Status) {
 				case 'Approved':
@@ -414,7 +409,7 @@ export class RequestPage extends PageBase {
 		return config;
 	}
 
-	approve(){
+	approve() {
 		this.submitApproval('Approved');
 	}
 	async submitApproval(status: string) {

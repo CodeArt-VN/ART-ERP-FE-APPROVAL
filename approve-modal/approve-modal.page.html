@@ -16,17 +16,14 @@
 		<ion-grid fixed>
 			<ion-row>
 				<ion-col size="12" size-sm="12" size-md="12">
-					<div class="c-control" *ngIf=" item.Status == 'Forward'">
+					@if ( item.Status == 'Forward') {
+					<div class="c-control">
 						<label class="c-label" for="ForwardTo"
-							>{{'Forward' | translate}}
-							<span
-								*ngIf="!formGroup.controls.ForwardTo.valid && !formGroup.controls.ForwardTo.pending && (formGroup.controls.ForwardTo.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Forward' | translate}} @if (!formGroup.controls.ForwardTo.valid && !formGroup.controls.ForwardTo.pending && (formGroup.controls.ForwardTo.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
-
 						<ng-select
 							[items]="staffList$ | async"
 							formControlName="ForwardTo"
@@ -39,37 +36,41 @@
 							bindValue="Id"
 						>
 							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-								<ion-chip *ngFor="let i of items">
+								@for (i of items; track i) {
+								<ion-chip>
 									<ion-avatar><ion-img #img [src]="imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
 									<ion-label>{{i.FullName}}</ion-label>
 									<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
 								</ion-chip>
+								}
 							</ng-template>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<ion-avatar><ion-img #img [src]="imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
 									<span [ngOptionHighlight]="search">{{i.FullName}}</span><br />
 									<small
 										>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b>
-										<span *ngIf="i.Phone">
+										@if (i.Phone) {
+										<span>
 											| {{'Telephone' | translate}}:
 											<b [ngOptionHighlight]="search">{{i.Phone}}</b></span
-										></small
+										>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
+					}
 
 					<div class="c-control">
 						<label class="c-label" for="Remark"
-							>{{'Content' | translate}}
-							<span
-								*ngIf="!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending && (formGroup.controls.Remark.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Content' | translate}} @if (!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending && (formGroup.controls.Remark.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<textarea rows="3" class="c-input remark" id="Remark" formControlName="Remark" type="textarea"></textarea>
 					</div>
@@ -85,10 +86,15 @@
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
 
-			<ion-button [strong]="true" *ngIf="item.Status == 'Approved'" (click)="submitForm()"> {{'Approve' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Status == 'Forward'" (click)="submitForm()"> {{'Forward' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Status == 'Denied'" (click)="submitForm()"> {{'Deny' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Status == 'Return'" (click)="submitForm()"> {{'Return' | translate}} </ion-button>
+			@if (item.Status == 'Approved') {
+			<ion-button [strong]="true" (click)="submitForm()"> {{'Approve' | translate}} </ion-button>
+			} @if (item.Status == 'Forward') {
+			<ion-button [strong]="true" (click)="submitForm()"> {{'Forward' | translate}} </ion-button>
+			} @if (item.Status == 'Denied') {
+			<ion-button [strong]="true" (click)="submitForm()"> {{'Deny' | translate}} </ion-button>
+			} @if (item.Status == 'Return') {
+			<ion-button [strong]="true" (click)="submitForm()"> {{'Return' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

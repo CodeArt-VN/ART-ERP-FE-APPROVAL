@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,6 +19,7 @@ import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap }
 	selector: 'app-approval-rule-detail',
 	templateUrl: './approval-rule-detail.page.html',
 	styleUrls: ['./approval-rule-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ApprovalRuleDetailPage extends PageBase {
