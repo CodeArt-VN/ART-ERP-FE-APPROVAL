@@ -92,7 +92,7 @@ export class RequestPage extends PageBase {
 		this.items.forEach((i) => {
 			i._Type = this.requestTypeList.find((d) => d.Code == i.Type);
 			i._Status = this.statusList.find((d) => d.Code == i.Status);
-			i.StartText = lib.dateFormat(i.Start, 'dd/mm/yy hh:MM');
+			i.StartText = lib.formatDisplayDateTime(i.Start);
 			i.canSubmitOrdersForApproval = false;
 			if (i.IDStaff == this.env.user.StaffID && submitStatus.findIndex((d) => d == i.Status) > -1) {
 				i.canSubmitOrdersForApproval = true;

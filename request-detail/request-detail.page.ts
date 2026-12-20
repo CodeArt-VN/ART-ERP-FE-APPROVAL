@@ -172,8 +172,8 @@ export class RequestDetailPage extends PageBase {
 
 		this.item._Logs.forEach((i) => {
 			i._Status = this.statusList.find((d) => d.Code == i.Status);
-			i.Date = lib.dateFormat(i.CreatedDate, 'dd/mm/yy');
-			i.Time = lib.dateFormat(i.CreatedDate, 'hh:MM');
+			i.Date = lib.formatDisplayDate(i.CreatedDate);
+			i.Time = lib.formatDisplayTime(i.CreatedDate);
 		});
 		if (this.item.IDApprovalTemplate > 0) {
 			this.approvalTemplateService.getAnItem(this.item.IDApprovalTemplate).then((value) => {
@@ -391,7 +391,7 @@ export class RequestDetailPage extends PageBase {
 					let value = data[d.replace('IsUseUDF', 'UDF')];
 					let type = this.approvalRequestUDFTypes[d.replace('IsUseUDF', 'UDF')];
 					if (type === 'Date' && value) {
-						value = lib.dateFormat(value, 'dd/mm/yy hh:MM');
+						value = lib.formatDisplayDateTime(value);
 					}
 					this.mappingList.push({
 						Label: label,
