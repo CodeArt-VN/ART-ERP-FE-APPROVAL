@@ -172,7 +172,7 @@
 				<div (click)="nav('request/'+i.Id,'forward')" class="col-name cell">{{i.Name}}</div>
 				<div class="col-staff cell">
 					<ion-avatar class="avatar" slot="start" style="margin-right: 8px">
-						<ion-img #img [src]="imgPath + $safeNavigationMigration(i._Staff?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="imgPath + $safeNavigationMigration(i._Staff?.Code) + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-avatar>
 					{{i._Staff?.FullName}}
 				</div>
@@ -186,14 +186,14 @@
 						slot="start"
 						[title]="approver.FullName"
 					>
-						<ion-img #img [src]="imgPath + approver.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="imgPath + approver.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-avatar>
 					}
 				</div>
 				<div class="col-staff follower cell" style="position: relative">
 					@for (follower of i._Followers; track follower; let j = $index) {
 					<ion-avatar class="avatar" style="position: absolute" slot="start" [title]="follower.FullName">
-						<ion-img #img [src]="imgPath + $safeNavigationMigration(follower?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="imgPath + $safeNavigationMigration(follower?.Code) + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-avatar>
 					}
 				</div>

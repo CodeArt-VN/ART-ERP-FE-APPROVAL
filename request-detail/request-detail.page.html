@@ -441,7 +441,7 @@
 						</ion-list-header>
 						<ion-item lines="none">
 							<ion-avatar slot="start">
-								<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+								<img #img [src]="env.user.Avatar || './assets/avartar-empty.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 							</ion-avatar>
 							<ion-label>
 								<h2>{{env.user.FullName}}</h2>
@@ -467,7 +467,7 @@
 							@for (i of commentList; track i) {
 							<ion-item lines="none" class="log">
 								<ion-avatar slot="start">
-									<ion-img #img [src]="imgPath + i._Staff.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+									<img #img [src]="imgPath + i._Staff.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 								</ion-avatar>
 								<ion-label>
 									<h3>{{i._Staff.FullName}}</h3>
@@ -488,7 +488,7 @@
 						<ion-list>
 							<ion-item>
 								<ion-avatar slot="start">
-									<ion-img #img [src]="imgPath + item._Staff.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+									<img #img [src]="imgPath + item._Staff.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 								</ion-avatar>
 								<ion-label>
 									<h2>{{item._Staff.FullName}}</h2>
@@ -502,7 +502,7 @@
 							@for (i of item._Approvers; track i) {
 							<ion-item>
 								<ion-avatar slot="start">
-									<ion-img #img [src]="imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+									<img #img [src]="imgPath + i.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 								</ion-avatar>
 								<ion-label>
 									<h2>{{i.FullName}}</h2>
@@ -525,7 +525,7 @@
 							@for (i of item._Followers; track i) {
 							<ion-item>
 								<ion-avatar slot="start">
-									<ion-img #img [src]="imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+									<img #img [src]="imgPath + i.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 								</ion-avatar>
 								<ion-label>
 									<h2>{{i.FullName}}</h2>
@@ -551,7 +551,7 @@
 									[name]="i.Status == 'Denied'? 'ban-outline':'checkmark-circle-outline'"
 								></ion-icon>
 								<!-- <ion-avatar slot="start">
-                              <ion-img #img [src]="imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+                              <img #img [src]="imgPath + i.Code + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
                             </ion-avatar> -->
 								<ion-label style="margin-left: 8px">
 									<h2>{{i.FullName}}</h2>
